@@ -1,0 +1,53 @@
+[
+ {
+  "id": "s1",
+  "title": "Custom Websites & E‑Commerce",
+  "desc": "Bespoke UI/UX, React/Next.js, PHP/MySQL, high-speed corporate sites, and conversion-focused online stores.",
+  "chips": [
+   "UI/UX",
+   "Next.js",
+   "PHP/MySQL",
+   "Stores"
+  ],
+  "icon": "web",
+  "visible": true
+ },
+ {
+  "id": "s2",
+  "title": "Android & iOS App Development",
+  "desc": "Scalable, user-friendly mobile applications tailored for startups, institutes, and enterprises.",
+  "chips": [
+   "Android",
+   "iOS",
+   "Cross-platform"
+  ],
+  "icon": "mobile",
+  "visible": true
+ },
+ {
+  "id": "s3",
+  "title": "Custom Business Software",
+  "desc": "End-to-end LMS, CRM, ERP, custom admin dashboards, and automated WhatsApp workflows.",
+  "chips": [
+   "LMS",
+   "CRM",
+   "ERP",
+   "WhatsApp automation"
+  ],
+  "icon": "software",
+  "visible": true
+ },
+ {
+  "id": "s4",
+  "title": "Digital Marketing & Brand Growth",
+  "desc": "SEO, Google Maps local ranking, Meta & Google Ads, and AI-powered brand reels, 3D mascots & creative production.",
+  "chips": [
+   "SEO",
+   "Google Maps",
+   "Ads",
+   "AI creative"
+  ],
+  "icon": "marketing",
+  "visible": true
+ }
+]

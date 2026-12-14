@@ -1,0 +1,22 @@
+# Real configuration & secrets — never commit
+.env
+.env.*
+!.env.example
+app/config/config.php
+
+# Runtime files
+storage/logs/*
+!storage/logs/.gitkeep
+storage/cache/*
+!storage/cache/.gitkeep
+storage/backups/*
+!storage/backups/.gitkeep
+
+# Uploaded media (keep the folder protection files)
+uploads/*
+!uploads/.htaccess
+!uploads/.gitkeep
+!uploads/*/
+uploads/*/*
+!uploads/*/.htaccess
+!uploads/*/.gitkeep

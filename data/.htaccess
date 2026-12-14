@@ -1,0 +1,2 @@
+# Private data (enquiries, admin login) — never served to browsers
+Require all denied

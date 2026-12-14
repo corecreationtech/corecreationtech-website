@@ -1,0 +1,160 @@
+<?php
+/* ==========================================================
+   Admin navigation + CRUD module definitions.
+   Generic modules are rendered by admin/lib/crud.php from this file.
+   Field: [name, label, type, options]
+     types: text, textarea, richtext, slug, number, date, bool, select, media, gallery, icon,
+            repeater, multi, faqs, cta, json, readonly
+   ========================================================== */
+use App\Core\Html;
+use App\Core\Database;
+
+$STATUS = ['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived'];
+$publish = fn(bool $featured = true, bool $order = true) => array_values(array_filter([
+    ['status', 'Status', 'select', ['options' => $STATUS, 'default' => 'draft']],
+    $featured ? ['is_featured', 'Featured', 'bool', ['help' => 'Highlight on the website']] : null,
+    $order ? ['sort_order', 'Display order', 'number', ['help' => 'Lower numbers show first']] : null,
+]));
+$cta = ['cta', 'Call to action', 'cta', ['help' => 'Optional box at the end of the page']];
+
+$nav = [
+    'OVERVIEW' => ['dashboard' => ['Dashboard', 'grid', 'dashboard.view']],
+    'WEBSITE CONTENT' => ['homepage' => ['Homepage', 'home', 'pages.edit'], 'pages' => ['Pages', 'file', 'pages.view'],
+        'menus' => ['Navigation Menus', 'menu', 'menus.view'], 'footer' => ['Footer Management', 'footer', 'menus.view']],
+    'SERVICES' => ['services' => ['All Services', 'layers', 'services.view'], 'service_categories' => ['Service Categories', 'tag', 'taxonomy.view']],
+    'PORTFOLIO' => ['projects' => ['All Projects', 'briefcase', 'projects.view'], 'project_categories' => ['Project Categories', 'tag', 'taxonomy.view']],
+    'BLOG MANAGEMENT' => ['blog_posts' => ['All Blogs', 'pen', 'blog.view'], 'blog_categories' => ['Blog Categories', 'tag', 'blog.view'], 'tags' => ['Tags', 'hash', 'blog.view']],
+    'COMPANY CONTENT' => ['team_members' => ['Team Members', 'users', 'team.view'], 'testimonials' => ['Testimonials', 'quote', 'testimonials.view'],
+        'clients' => ['Clients & Partners', 'award', 'clients.view'], 'faqs' => ['FAQs', 'help', 'faqs.view'], 'technologies' => ['Technologies & Industries', 'cpu', 'taxonomy.view']],
+    'LEADS' => ['enquiries' => ['Enquiries', 'inbox', 'enquiries.view']],
+    'SEO & AEO' => ['seo' => ['SEO Overview', 'chart', 'seo.view'], 'seo_pages' => ['Page SEO', 'search', 'seo.view'], 'schema' => ['Schema Management', 'code', 'seo.edit'],
+        'redirects' => ['Redirect Manager', 'shuffle', 'redirects.view'], 'sitemap' => ['Sitemap & Robots', 'map', 'seo.view'], 'ai' => ['AI Search Settings', 'spark', 'seo.edit']],
+    'ASSETS' => ['media' => ['Media Library', 'image', 'media.view']],
+    'SYSTEM' => ['settings' => ['General Settings', 'settings', 'settings.view'], 'email' => ['Email Settings', 'mail', 'settings.edit'],
+        'users' => ['User Management', 'shield', 'users.view'], 'logs' => ['Activity Logs', 'activity', 'logs.view'], 'backups' => ['Backup & Restore', 'archive', 'backups.view']],
+];
+
+$modules = [
+    'pages' => ['title' => 'Pages', 'singular' => 'Page', 'resource' => 'pages', 'seo' => 'page', 'faqs' => 'page', 'duplicate' => true, 'preview' => true,
+        'columns' => [['title', 'Title', 'link'], ['slug', 'URL', 'slug'], ['template', 'Template'], ['status', 'Status', 'status'], ['updated_at', 'Updated', 'date']],
+        'filters' => ['status' => $STATUS],
+        'protect' => ['home', 'work', 'services', 'blogs'],
+        'form' => [
+            'Content' => [['title', 'Title', 'text', ['required' => true, 'max' => 160]], ['slug', 'Slug (URL)', 'slug', ['from' => 'title']],
+                ['banner_heading', 'Banner heading', 'text', ['max' => 255]], ['banner_description', 'Banner description', 'textarea', ['max' => 2000]],
+                ['excerpt', 'Short description', 'textarea', ['max' => 2000, 'count' => 160]], ['content', 'Main content', 'richtext']],
+            'Sections' => [['_sections', 'Page sections', 'sections']],
+            'Media' => [['banner_media_id', 'Banner image', 'media'], ['featured_media_id', 'Featured image', 'media']],
+            'Settings' => [['parent_id', 'Parent page', 'select', ['rel' => 'pages', 'label' => 'title', 'empty' => '— None —']],
+                ['template', 'Page template', 'select', ['options' => ['default' => 'Default', 'landing' => 'Landing', 'legal' => 'Legal / text', 'contact' => 'Contact (adds enquiry form)', 'faqs' => 'FAQs (lists all FAQs)', 'home' => 'Home (system)', 'work' => 'Our Work listing (system)', 'services' => 'Services listing (system)', 'blogs' => 'Blog listing (system)'], 'default' => 'default']],
+                $cta, ['_faqs', 'Related FAQs', 'faqs']],
+            'Publishing' => $publish(true, true),
+        ]],
+    'services' => ['title' => 'All Services', 'singular' => 'Service', 'resource' => 'services', 'seo' => 'service', 'faqs' => 'service', 'duplicate' => true, 'preview' => true,
+        'columns' => [['title', 'Name', 'link'], ['category_id', 'Category', 'rel:service_categories.name'], ['status', 'Status', 'status'], ['is_featured', 'Featured', 'bool'], ['sort_order', 'Order', 'num'], ['updated_at', 'Updated', 'date']],
+        'filters' => ['status' => $STATUS, 'category_id' => 'rel:service_categories.name', 'is_featured' => ['1' => 'Featured', '0' => 'Not featured']],
+        'form' => [
+            'Content' => [['title', 'Name', 'text', ['required' => true, 'max' => 160]], ['slug', 'Slug (URL)', 'slug', ['from' => 'title']],
+                ['category_id', 'Category', 'select', ['rel' => 'service_categories', 'label' => 'name', 'empty' => '— None —']], ['icon', 'Icon', 'icon'],
+                ['short_description', 'Short description', 'textarea', ['max' => 500, 'count' => 160]], ['description', 'Detailed description', 'richtext']],
+            'Details' => [['_feature', 'Features', 'repeater', ['table' => 'service_items', 'fk' => 'service_id', 'type' => 'feature']],
+                ['_benefit', 'Benefits', 'repeater', ['table' => 'service_items', 'fk' => 'service_id', 'type' => 'benefit']],
+                ['_process_step', 'Process steps', 'repeater', ['table' => 'service_items', 'fk' => 'service_id', 'type' => 'process_step']],
+                ['_tag', 'Short tags (shown on cards)', 'repeater', ['table' => 'service_items', 'fk' => 'service_id', 'type' => 'tag', 'simple' => true]]],
+            'Relations' => [['_tech', 'Technologies', 'multi', ['pivot' => 'service_technologies', 'fk' => 'service_id', 'other' => 'technology_id', 'rel' => 'technologies', 'label' => 'name']],
+                ['_ind', 'Industries', 'multi', ['pivot' => 'service_industries', 'fk' => 'service_id', 'other' => 'industry_id', 'rel' => 'industries', 'label' => 'name']],
+                ['_rel', 'Related services', 'multi', ['pivot' => 'service_related', 'fk' => 'service_id', 'other' => 'related_id', 'rel' => 'services', 'label' => 'title', 'self' => true]],
+                ['_proj', 'Related projects', 'multi', ['pivot' => 'project_services', 'fk' => 'service_id', 'other' => 'project_id', 'rel' => 'projects', 'label' => 'title']],
+                ['_faqs', 'FAQs', 'faqs'], $cta],
+            'Media' => [['image_id', 'Featured image', 'media'], ['banner_media_id', 'Banner image', 'media']],
+            'Publishing' => $publish(),
+        ]],
+    'service_categories' => ['title' => 'Service Categories', 'singular' => 'Category', 'resource' => 'service_categories', 'seo' => 'service_category',
+        'columns' => [['name', 'Name', 'link'], ['slug', 'Slug', 'slug'], ['_count', 'Services', 'count:services.category_id'], ['status', 'Status', 'status'], ['sort_order', 'Order', 'num']],
+        'filters' => ['status' => $STATUS], 'in_use' => [['services', 'category_id', 'service(s)']],
+        'form' => ['Category' => [['name', 'Name', 'text', ['required' => true]], ['slug', 'Slug', 'slug', ['from' => 'name']], ['description', 'Description', 'textarea'], ['icon', 'Icon', 'icon']], 'Publishing' => $publish(false)]],
+    'projects' => ['title' => 'All Projects', 'singular' => 'Project', 'resource' => 'projects', 'seo' => 'project', 'faqs' => 'project', 'duplicate' => true, 'preview' => true,
+        'columns' => [['cover_media_id', '', 'thumb'], ['title', 'Project', 'link'], ['category_id', 'Category', 'rel:project_categories.name'], ['status', 'Status', 'status'], ['is_featured', 'Featured', 'bool'], ['sort_order', 'Order', 'num']],
+        'filters' => ['status' => $STATUS, 'category_id' => 'rel:project_categories.name', 'industry_id' => 'rel:industries.name', 'is_featured' => ['1' => 'Featured', '0' => 'Not featured']],
+        'form' => [
+            'Content' => [['title', 'Project name', 'text', ['required' => true, 'max' => 160]], ['slug', 'Slug (URL)', 'slug', ['from' => 'title']],
+                ['subtitle', 'Subtitle (shown on card)', 'text', ['max' => 190]], ['summary', 'Short description', 'textarea', ['max' => 500, 'count' => 160]],
+                ['description', 'Detailed description', 'richtext'], ['objectives', 'Objectives', 'textarea'], ['challenges', 'Challenges', 'textarea'], ['solutions', 'Solutions', 'textarea'],
+                ['outcomes', 'Verified outcomes', 'textarea', ['help' => 'Only real, verifiable results']]],
+            'Details' => [['client_name', 'Approved client name', 'text', ['help' => 'Only with the client\'s permission']], ['category_id', 'Category', 'select', ['rel' => 'project_categories', 'label' => 'name', 'empty' => '— None —']],
+                ['industry_id', 'Industry', 'select', ['rel' => 'industries', 'label' => 'name', 'empty' => '— None —']], ['external_url', 'Project URL', 'text', ['placeholder' => 'https://']],
+                ['completed_on', 'Completion date', 'date'], ['_feature', 'Features', 'repeater', ['table' => 'project_items', 'fk' => 'project_id', 'type' => 'feature']],
+                ['_tech', 'Technologies', 'multi', ['pivot' => 'project_technologies', 'fk' => 'project_id', 'other' => 'technology_id', 'rel' => 'technologies', 'label' => 'name']],
+                ['_svc', 'Related services', 'multi', ['pivot' => 'project_services', 'fk' => 'project_id', 'other' => 'service_id', 'rel' => 'services', 'label' => 'title']], ['_faqs', 'FAQs', 'faqs']],
+            'Media' => [['cover_media_id', 'Featured image', 'media'], ['_gallery', 'Gallery', 'gallery']],
+            'Publishing' => $publish(),
+        ]],
+    'project_categories' => ['title' => 'Project Categories', 'singular' => 'Category', 'resource' => 'project_categories', 'seo' => 'project_category',
+        'columns' => [['name', 'Name', 'link'], ['slug', 'Slug', 'slug'], ['_count', 'Projects', 'count:projects.category_id'], ['sort_order', 'Order', 'num']],
+        'in_use' => [['projects', 'category_id', 'project(s)']],
+        'form' => ['Category' => [['name', 'Name', 'text', ['required' => true]], ['slug', 'Slug', 'slug', ['from' => 'name']], ['sort_order', 'Display order', 'number']]]],
+    'blog_posts' => ['title' => 'All Blogs', 'singular' => 'Blog post', 'resource' => 'blog_posts', 'seo' => 'post', 'faqs' => 'post', 'duplicate' => true, 'preview' => true,
+        'columns' => [['cover_media_id', '', 'thumb'], ['title', 'Title', 'link'], ['category_id', 'Category', 'rel:blog_categories.name'], ['status', 'Status', 'status'], ['published_at', 'Published', 'date'], ['reading_minutes', 'Read', 'min']],
+        'filters' => ['status' => $STATUS, 'category_id' => 'rel:blog_categories.name', 'is_featured' => ['1' => 'Featured', '0' => 'Not featured']],
+        'form' => [
+            'Content' => [['title', 'Title', 'text', ['required' => true, 'max' => 200]], ['slug', 'Slug (URL)', 'slug', ['from' => 'title']],
+                ['excerpt', 'Short description', 'textarea', ['max' => 500, 'count' => 160]], ['content', 'Content', 'richtext', ['help' => 'Use Heading 2/3 — the table of contents and reading time are created automatically']]],
+            'Details' => [['category_id', 'Category', 'select', ['rel' => 'blog_categories', 'label' => 'name', 'empty' => '— None —']],
+                ['_tags', 'Tags', 'multi', ['pivot' => 'blog_post_tags', 'fk' => 'post_id', 'other' => 'tag_id', 'rel' => 'tags', 'label' => 'name']],
+                ['author_id', 'Author', 'select', ['rel' => 'users', 'label' => 'name', 'empty' => '— None —']],
+                ['_related', 'Related blogs', 'multi', ['pivot' => 'blog_related', 'fk' => 'post_id', 'other' => 'related_id', 'rel' => 'blog_posts', 'label' => 'title', 'self' => true]],
+                ['_svc', 'Related services', 'multi', ['pivot' => 'blog_post_services', 'fk' => 'post_id', 'other' => 'service_id', 'rel' => 'services', 'label' => 'title']],
+                ['_faqs', 'FAQs', 'faqs'], ['reading_minutes', 'Reading time (minutes)', 'readonly', ['help' => 'Calculated on save']], ['updated_at', 'Last updated', 'readonly']],
+            'Media' => [['cover_media_id', 'Featured image', 'media']],
+            'Publishing' => array_merge([['status', 'Status', 'select', ['options' => $STATUS, 'default' => 'draft']], ['published_at', 'Published date', 'date', ['help' => 'Set automatically when first published']], ['is_featured', 'Featured', 'bool']]),
+        ],
+        'after_save' => function (int $id): void {
+            $r = Database::one('SELECT `content`, `status`, `published_at` FROM `blog_posts` WHERE `id` = ?', [$id]);
+            $html = (string)($r['content'] ?? ''); $toc = Html::toc($html);
+            Database::update('blog_posts', ['content' => $html ?: null, 'toc' => json_encode($toc, JSON_UNESCAPED_UNICODE), 'reading_minutes' => $html ? Html::readingMinutes($html) : null]
+                + ($r['status'] === 'published' && !$r['published_at'] ? ['published_at' => now()] : []), '`id` = ?', [$id]);
+        }],
+    'blog_categories' => ['title' => 'Blog Categories', 'singular' => 'Category', 'resource' => 'blog_categories', 'seo' => 'blog_category',
+        'columns' => [['name', 'Name', 'link'], ['slug', 'Slug', 'slug'], ['_count', 'Posts', 'count:blog_posts.category_id'], ['sort_order', 'Order', 'num']],
+        'in_use' => [['blog_posts', 'category_id', 'blog post(s)']],
+        'form' => ['Category' => [['name', 'Name', 'text', ['required' => true]], ['slug', 'Slug', 'slug', ['from' => 'name']], ['description', 'Description', 'textarea'], ['sort_order', 'Display order', 'number']]]],
+    'tags' => ['title' => 'Tags', 'singular' => 'Tag', 'resource' => 'tags',
+        'columns' => [['name', 'Name', 'link'], ['slug', 'Slug', 'slug'], ['_count', 'Posts', 'count:blog_post_tags.tag_id']],
+        'form' => ['Tag' => [['name', 'Name', 'text', ['required' => true, 'max' => 80]], ['slug', 'Slug', 'slug', ['from' => 'name']]]]],
+    'team_members' => ['title' => 'Team Members', 'singular' => 'Team member', 'resource' => 'team_members', 'duplicate' => true,
+        'columns' => [['photo_id', '', 'thumb'], ['name', 'Name', 'link'], ['role_title', 'Role'], ['status', 'Status', 'status'], ['sort_order', 'Order', 'num']],
+        'filters' => ['status' => $STATUS], 'empty' => 'Add real team members only.',
+        'form' => ['Profile' => [['name', 'Name', 'text', ['required' => true]], ['slug', 'Slug', 'slug', ['from' => 'name']], ['role_title', 'Role / title', 'text'], ['bio', 'Short bio', 'textarea'],
+            ['photo_id', 'Photo', 'media'], ['linkedin_url', 'LinkedIn URL', 'text'], ['email', 'Email', 'text']], 'Publishing' => $publish(false)]],
+    'testimonials' => ['title' => 'Testimonials', 'singular' => 'Testimonial', 'resource' => 'testimonials',
+        'columns' => [['author_name', 'Author', 'link'], ['company', 'Company'], ['rating', 'Rating', 'num'], ['status', 'Status', 'status'], ['sort_order', 'Order', 'num']],
+        'filters' => ['status' => $STATUS], 'empty' => 'Only add real testimonials you have permission to publish.',
+        'form' => ['Testimonial' => [['author_name', 'Author name', 'text', ['required' => true]], ['author_role', 'Author role', 'text'], ['company', 'Company', 'text'],
+            ['content', 'Testimonial', 'textarea', ['required' => true]], ['rating', 'Rating (1–5, optional)', 'number', ['min' => 1, 'max' => 5]], ['photo_id', 'Photo', 'media'],
+            ['project_id', 'Related project', 'select', ['rel' => 'projects', 'label' => 'title', 'empty' => '— None —']]], 'Publishing' => $publish(false)]],
+    'clients' => ['title' => 'Clients & Partners', 'singular' => 'Client / partner', 'resource' => 'clients',
+        'columns' => [['logo_id', '', 'thumb'], ['name', 'Name', 'link'], ['type', 'Type'], ['status', 'Status', 'status'], ['sort_order', 'Order', 'num']],
+        'filters' => ['status' => $STATUS, 'type' => ['client' => 'Client', 'partner' => 'Partner']], 'empty' => 'Only add real clients/partners who agreed to be listed.',
+        'form' => ['Details' => [['name', 'Name', 'text', ['required' => true]], ['slug', 'Slug', 'slug', ['from' => 'name']], ['type', 'Type', 'select', ['options' => ['client' => 'Client', 'partner' => 'Partner']]],
+            ['logo_id', 'Logo', 'media'], ['website_url', 'Website', 'text'], ['industry_id', 'Industry', 'select', ['rel' => 'industries', 'label' => 'name', 'empty' => '— None —']]], 'Publishing' => $publish(false)]],
+    'faqs' => ['title' => 'FAQs', 'singular' => 'FAQ', 'resource' => 'faqs', 'duplicate' => true,
+        'columns' => [['question', 'Question', 'link'], ['_count', 'Used on', 'count:faq_assignments.faq_id'], ['status', 'Status', 'status'], ['sort_order', 'Order', 'num']],
+        'filters' => ['status' => $STATUS],
+        'form' => ['FAQ' => [['question', 'Question', 'text', ['required' => true, 'max' => 300]], ['answer', 'Answer', 'textarea', ['required' => true]], ['_assign', 'Show on', 'assign']], 'Publishing' => $publish(false)]],
+    'technologies' => ['title' => 'Technologies', 'singular' => 'Technology', 'resource' => 'technologies', 'tabs' => ['technologies' => 'Technologies', 'industries' => 'Industries'],
+        'columns' => [['name', 'Name', 'link'], ['slug', 'Slug', 'slug'], ['status', 'Status', 'status'], ['sort_order', 'Order', 'num']],
+        'filters' => ['status' => $STATUS],
+        'form' => ['Technology' => [['name', 'Name', 'text', ['required' => true, 'max' => 80]], ['slug', 'Slug', 'slug', ['from' => 'name']], ['icon', 'Icon key (optional)', 'text']], 'Publishing' => $publish(false)]],
+    'industries' => ['title' => 'Industries', 'singular' => 'Industry', 'resource' => 'industries', 'tabs' => ['technologies' => 'Technologies', 'industries' => 'Industries'], 'nav' => 'technologies',
+        'columns' => [['name', 'Name', 'link'], ['slug', 'Slug', 'slug'], ['status', 'Status', 'status'], ['sort_order', 'Order', 'num']],
+        'filters' => ['status' => $STATUS], 'in_use' => [['projects', 'industry_id', 'project(s)'], ['clients', 'industry_id', 'client(s)']],
+        'form' => ['Industry' => [['name', 'Name', 'text', ['required' => true, 'max' => 80]], ['slug', 'Slug', 'slug', ['from' => 'name']], ['description', 'Description', 'textarea']], 'Publishing' => $publish(false)]],
+    'redirects' => ['title' => 'Redirect Manager', 'singular' => 'Redirect', 'resource' => 'redirects',
+        'validate' => fn(array &$in, int $id) => redirect_validate($in, $id), 'empty' => 'Changing a published URL creates a 301 redirect here automatically.',
+        'columns' => [['source_path', 'From', 'link'], ['target_url', 'To'], ['status_code', 'Type'], ['hits', 'Hits', 'num'], ['is_active', 'Active', 'bool']],
+        'filters' => ['is_active' => ['1' => 'Active', '0' => 'Inactive']],
+        'form' => ['Redirect' => [['source_path', 'From path', 'text', ['required' => true, 'placeholder' => '/old-page']], ['target_url', 'To URL', 'text', ['required' => true, 'placeholder' => '/new-page or https://…']],
+            ['status_code', 'Type', 'select', ['options' => ['301' => '301 — permanent', '302' => '302 — temporary', '307' => '307', '308' => '308'], 'default' => '301']], ['is_active', 'Active', 'bool', ['default' => 1]]]]],
+];
+
+return ['nav' => $nav, 'modules' => $modules, 'status' => $STATUS];

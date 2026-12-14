@@ -1,0 +1,56 @@
+[
+ {
+  "id": "w1",
+  "title": "Ekara Biotech",
+  "subtitle": "Corporate Web · Cloud Deployment",
+  "image": "",
+  "link": "",
+  "mock": "<div class=\"mock m-ekara parallax\"><div class=\"m-bar\"><i></i><i></i><i></i></div>\n              <div class=\"m-body\"><div class=\"m-nav\"></div><div class=\"m-hero-l\"><b></b><b></b><b class=\"s\"></b></div><div class=\"m-mol\"><svg viewBox=\"0 0 120 120\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><path d=\"M60 20 95 40v40L60 100 25 80V40z\"/><path d=\"M60 45 78 55v20L60 85 42 75V55z\"/></g><g fill=\"currentColor\"><circle cx=\"60\" cy=\"20\" r=\"6\"/><circle cx=\"95\" cy=\"40\" r=\"6\"/><circle cx=\"95\" cy=\"80\" r=\"6\"/><circle cx=\"60\" cy=\"100\" r=\"6\"/><circle cx=\"25\" cy=\"80\" r=\"6\"/><circle cx=\"25\" cy=\"40\" r=\"6\"/></g></svg></div></div></div>",
+  "visible": true
+ },
+ {
+  "id": "w2",
+  "title": "ShadiVyaha",
+  "subtitle": "3D Animation · Wedding",
+  "image": "",
+  "link": "",
+  "mock": "<div class=\"mock m-shadi parallax\"><div class=\"m-bar\"><i></i><i></i><i></i></div>\n              <div class=\"m-body\"><div class=\"m-arch\"><span>S</span><span class=\"amp\">&amp;</span><span>V</span></div><div class=\"m-ornament\"></div><div class=\"m-date\"><b></b><b></b></div></div></div>",
+  "visible": true
+ },
+ {
+  "id": "w3",
+  "title": "EngagementMedia",
+  "subtitle": "CRM · Analytics · Automation",
+  "image": "",
+  "link": "",
+  "mock": "<div class=\"mock m-engage parallax\"><div class=\"m-bar\"><i></i><i></i><i></i></div>\n              <div class=\"m-body m-dash\"><div class=\"m-side\"><b></b><b></b><b></b><b></b></div>\n                <div class=\"m-main\"><div class=\"m-kpis\"><b></b><b></b><b></b></div><div class=\"m-chart\"><i style=\"--h:35%\"></i><i style=\"--h:55%\"></i><i style=\"--h:42%\"></i><i style=\"--h:70%\"></i><i style=\"--h:62%\"></i><i style=\"--h:85%\"></i><i style=\"--h:74%\"></i></div></div></div></div>",
+  "visible": true
+ },
+ {
+  "id": "w4",
+  "title": "Dr. Parth Suryavanshi",
+  "subtitle": "Health · Web Platform",
+  "image": "",
+  "link": "",
+  "mock": "<div class=\"mock m-health parallax\"><div class=\"m-bar\"><i></i><i></i><i></i></div>\n              <div class=\"m-body\"><div class=\"m-nav\"></div><div class=\"m-split\"><div class=\"m-hero-l\"><b></b><b></b><b class=\"s\"></b><b class=\"btnish\"></b></div><div class=\"m-portrait\"></div></div></div></div>",
+  "visible": true
+ },
+ {
+  "id": "w5",
+  "title": "SR LONGITUDE",
+  "subtitle": "E-Commerce · Storefront",
+  "image": "",
+  "link": "",
+  "mock": "<div class=\"mock m-store parallax\"><div class=\"m-bar\"><i></i><i></i><i></i></div>\n              <div class=\"m-body\"><div class=\"m-nav\"></div><div class=\"m-products\"><b></b><b></b><b></b><b></b><b></b><b></b></div></div></div>",
+  "visible": true
+ },
+ {
+  "id": "w6",
+  "title": "School & Coaching ERP/LMS Suite",
+  "subtitle": "ERP · LMS · Education",
+  "image": "",
+  "link": "",
+  "mock": "<div class=\"mock m-erp parallax\"><div class=\"m-bar\"><i></i><i></i><i></i></div>\n              <div class=\"m-body m-dash\"><div class=\"m-side\"><b></b><b></b><b></b><b></b><b></b></div>\n                <div class=\"m-main\"><div class=\"m-table\"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div>",
+  "visible": true
+ }
+]

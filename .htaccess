@@ -1,0 +1,64 @@
+# ==========================================================
+#  CoreCreationTech — Apache / cPanel / Hostinger / WAMP
+#  All public pages are rendered by index.php (clean URLs).
+# ==========================================================
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Private folders are never served (each also has its own "Require all denied")
+  RewriteRule ^(app|storage|data|tests)(/|$) - [F,L]
+  RewriteRule ^database/.*\.(sql|md)$ - [F,L]
+  RewriteRule ^admin/lib(/|$) - [F,L]
+
+  # JSON API:  /api/v1/content  →  api/v1/index.php?route=content
+  RewriteRule ^api/v1/(.*)$ api/v1/index.php?route=$1 [QSA,L]
+  RewriteRule ^admin$ admin/ [R=301,L]
+
+  # sitemap / robots / llms are generated from the CMS by index.php
+  RewriteRule ^(sitemap\.xml|robots\.txt|llms\.txt)$ index.php [QSA,L]
+  # 301 map: the old single-page URLs → index.php redirects them to the new pages
+  RewriteRule ^(index|work)\.html$ index.php [QSA,L]
+
+  # everything that is not a real file or folder → the page router
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+# Never serve dot-files, configs, logs or docs
+<FilesMatch "(^\.|\.(sql|md|log|env|ini|lock)$|^(composer\.(json|lock))$)">
+  Require all denied
+</FilesMatch>
+
+# ---------- performance: compression + browser caching ----------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/javascript application/json application/xml image/svg+xml
+</IfModule>
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType image/jpeg "access plus 1 month"
+  ExpiresByType image/gif "access plus 1 month"
+  ExpiresByType image/x-icon "access plus 1 year"
+  ExpiresByType video/mp4 "access plus 6 months"
+  ExpiresByType audio/mpeg "access plus 6 months"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+<IfModule mod_headers.c>
+  # css/js are versioned with ?v=<file time>, uploads get new names on replace
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.(webp|png|jpe?g|gif|ico|woff2|mp4|mp3)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
