@@ -34,7 +34,6 @@ function feed_urls(bool $ignoreEnv = false): array
     $pub = "`status` = 'published' AND `deleted_at` IS NULL";
     if (feed_on('pages')) {
         foreach (Database::all("SELECT `id`, `slug`, `updated_at` FROM `pages` WHERE $pub AND `slug` <> 'home' ORDER BY `sort_order`") as $r) { $pp = $r['slug'] === 'work' ? '/work' : '/' . $r['slug']; if (!feed_skip('page', (int)$r['id'], $pp) && !feed_empty_blog($r['slug'])) $u[] = [$pp, $r['updated_at']]; }
-        $u[] = ['/sitemap', null];
     }
     if (feed_on('services')) {
         $sp = Database::one("SELECT `id` FROM `pages` WHERE `slug` = 'services'");   // the listing follows its own SEO tab

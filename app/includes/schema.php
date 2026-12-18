@@ -50,13 +50,18 @@ function schema_hours(string $txt): array
     return $out;
 }
 
+/** brand name for search (WebSite / Organization name, og:site_name, title suffix):
+    Settings → schema.brand_name, else the website name. The visible site keeps using site.name. */
+function schema_brand_name(): string { return sx('schema.brand_name') ?: (sx('site.name') ?: 'CoreCreationTech'); }
+
 function schema_brand_aliases(): array
 {
-    $name = sx('site.name') ?: 'CoreCreationTech';
+    $name = schema_brand_name();
     $raw = sx('schema.alternate_names');
     $list = $raw !== ''
         ? array_map('trim', preg_split('/\s*,\s*|\R+/', $raw))
         : ['Core Creation Tech', 'CoreCreation Tech', 'Core CreationTech'];
+    array_unshift($list, sx('site.name'));   // the website name is always the first alternate when the brand name differs
     return array_values(array_unique(array_filter($list, fn($v) => $v !== '' && strcasecmp($v, $name) !== 0)));
 }
 
@@ -64,17 +69,17 @@ function schema_brand_aliases(): array
 function schema_organization(): array
 {
     $type = in_array(sx('schema.org_type'), ['Organization', 'ProfessionalService', 'LocalBusiness'], true) ? sx('schema.org_type') : 'ProfessionalService';
-    $addr = array_filter(['@type' => 'PostalAddress', 'streetAddress' => sx('schema.street'), 'addressLocality' => sx('contact.city'), 'addressRegion' => sx('contact.region'), 'postalCode' => sx('schema.postal_code'), 'addressCountry' => sx('contact.country')]);
+    $addr = array_filter(['@type' => 'PostalAddress', 'streetAddress' => sx('schema.street'), 'addressLocality' => schema_office_city(), 'addressRegion' => sx('contact.region'), 'postalCode' => sx('schema.postal_code'), 'addressCountry' => sx('contact.country')]);
     $logo = sx('site.logo');
     $lat = sx('schema.latitude'); $lng = sx('schema.longitude');
     $geo = is_numeric($lat) && is_numeric($lng) ? ['@type' => 'GeoCoordinates', 'latitude' => (float)$lat, 'longitude' => (float)$lng] : null;
     $staff = sx('schema.team_size');
     $aliases = schema_brand_aliases();
-    $n = ['@type' => $type, '@id' => org_id(), 'name' => sx('site.name') ?: 'CoreCreationTech', 'alternateName' => $aliases ?: null, 'url' => Site::abs('/'),
+    $n = ['@type' => $type, '@id' => org_id(), 'name' => schema_brand_name(), 'alternateName' => $aliases ?: null, 'url' => Site::abs('/'),
         'description' => sx('site.description') ?: null, 'legalName' => sx('schema.legal_name') ?: null, 'foundingDate' => sx('schema.founding_date') ?: null,
         'logo' => $logo ? ['@type' => 'ImageObject', 'url' => Site::abs($logo)] : null, 'image' => $logo ? Site::abs($logo) : null,
         'email' => sx('contact.email') ?: null, 'telephone' => sx('contact.phone') ?: null,
-        'address' => count($addr) > 1 ? $addr : null, 'geo' => $type !== 'Organization' ? $geo : null, 'areaServed' => sx('schema.area_served') ?: null, 'priceRange' => $type !== 'Organization' ? (sx('schema.price_range') ?: null) : null,
+        'address' => count($addr) > 1 ? $addr : null, 'geo' => $type !== 'Organization' ? $geo : null, 'areaServed' => schema_area(), 'priceRange' => $type !== 'Organization' ? (sx('schema.price_range') ?: null) : null,
         'hasMap' => sx('contact.map_url') ?: null,
         'numberOfEmployees' => preg_match('/^\d+$/', $staff) ? ['@type' => 'QuantitativeValue', 'value' => (int)$staff] : (preg_match('/^(\d+)\s*-\s*(\d+)$/', $staff, $sm) ? ['@type' => 'QuantitativeValue', 'minValue' => (int)$sm[1], 'maxValue' => (int)$sm[2]] : null)];
     if ($type !== 'Organization' && ($h = schema_hours(sx('schema.opening_hours')))) $n['openingHoursSpecification'] = $h;
@@ -90,7 +95,7 @@ function schema_organization(): array
 function schema_website(): array
 {
     $aliases = schema_brand_aliases();
-    return array_filter(['@type' => 'WebSite', '@id' => site_id(), 'url' => Site::abs('/'), 'name' => sx('site.name') ?: 'CoreCreationTech', 'alternateName' => $aliases ?: null, 'description' => sx('site.tagline') ?: null, 'inLanguage' => sx('site.language') ?: 'en-IN', 'publisher' => ['@id' => org_id()]], fn($v) => $v !== null && $v !== '');
+    return array_filter(['@type' => 'WebSite', '@id' => site_id(), 'url' => Site::abs('/'), 'name' => schema_brand_name(), 'alternateName' => $aliases ?: null, 'description' => sx('site.tagline') ?: null, 'inLanguage' => sx('site.language') ?: 'en-IN', 'publisher' => ['@id' => org_id()]], fn($v) => $v !== null && $v !== '');
 }
 
 /** WebPage (or AboutPage / ContactPage / CollectionPage / FAQPage) for the current URL */
@@ -104,11 +109,22 @@ function schema_webpage(array $meta, string $type = 'WebPage', ?array $image = n
     return array_filter($n, fn($v) => $v !== null && $v !== '');
 }
 
-/** area served: the business city + the wider area from Settings → Schema (e.g. Bhopal + India) */
+/** business cities for schema: Settings → Contact city split into single cities ("Bhopal, Indore" → Bhopal, Indore).
+    Structured data only — the visible address line keeps the setting exactly as entered. */
+function schema_cities(): array
+{
+    return array_values(array_unique(array_filter(array_map('trim', preg_split('/\s*(?:,|;|&|\band\b)\s*/i', sx('contact.city'))))));
+}
+
+/** physical office city for PostalAddress: Settings → schema.address_locality, else the first business city */
+function schema_office_city(): string { return sx('schema.address_locality') ?: (schema_cities()[0] ?? ''); }
+
+/** area served: each business city + the wider area from Settings → Schema (e.g. Bhopal + Indore + India) */
 function schema_area(): array|string|null
 {
-    $city = sx('contact.city'); $area = sx('schema.area_served') ?: (sx('contact.country') === 'IN' ? 'India' : sx('contact.country'));
-    $list = array_values(array_filter([$city ? ['@type' => 'City', 'name' => $city] : null, $area && strcasecmp($area, $city) !== 0 ? ['@type' => strcasecmp($area, 'India') === 0 ? 'Country' : 'Place', 'name' => $area] : null]));
+    $cities = schema_cities(); $area = sx('schema.area_served') ?: (sx('contact.country') === 'IN' ? 'India' : sx('contact.country'));
+    $list = array_map(fn($c) => ['@type' => 'City', 'name' => $c], $cities);
+    if ($area && !in_array(mb_strtolower($area), array_map('mb_strtolower', $cities), true)) $list[] = ['@type' => strcasecmp($area, 'India') === 0 ? 'Country' : 'Place', 'name' => $area];
     return count($list) > 1 ? $list : ($list[0] ?? null);
 }
 

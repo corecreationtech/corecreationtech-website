@@ -38,7 +38,7 @@ function seo_canonical(string $path, array $keep = []): string
  */
 function seo_meta(array $m): array
 {
-    $seo = $m['seo'] ?? []; $name = Site::s('site.name', 'CoreCreationTech');
+    $seo = $m['seo'] ?? []; $name = schema_brand_name();
     $base = trim((string)($m['title'] ?? ''));
     $title = seo_clean(($seo['meta_title'] ?? '') ?: ($base !== '' ? $base . ' | ' . $name : (Site::s('seo.default_title') ?: $name . ' — ' . Site::s('site.tagline'))), 0);
     $descSrc = ($seo['meta_description'] ?? '') ?: (($m['description'] ?? '') ?: Site::s('seo.default_description', Site::s('site.description')));
@@ -72,7 +72,7 @@ function seo_meta(array $m): array
 /** <head> tags */
 function seo_tags(array $meta): string
 {
-    $name = Site::s('site.name', 'CoreCreationTech');
+    $name = schema_brand_name();
     $t = '<title>' . e($meta['title']) . "</title>\n"
        . '  <meta name="description" content="' . e($meta['description']) . "\" />\n"
        . '  <meta name="keywords" content="CoreCreationTech, Core Creation Tech, CoreCreation Tech, Core CreationTech" />' . "\n"
