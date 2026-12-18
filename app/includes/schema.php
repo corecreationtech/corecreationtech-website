@@ -95,7 +95,24 @@ function schema_organization(): array
 function schema_website(): array
 {
     $aliases = schema_brand_aliases();
-    return array_filter(['@type' => 'WebSite', '@id' => site_id(), 'url' => Site::abs('/'), 'name' => schema_brand_name(), 'alternateName' => $aliases ?: null, 'description' => sx('site.tagline') ?: null, 'inLanguage' => sx('site.language') ?: 'en-IN', 'publisher' => ['@id' => org_id()]], fn($v) => $v !== null && $v !== '');
+    return array_filter([
+        '@type' => 'WebSite',
+        '@id' => site_id(),
+        'url' => Site::abs('/'),
+        'name' => schema_brand_name(),
+        'alternateName' => $aliases ?: null,
+        'description' => sx('site.tagline') ?: null,
+        'inLanguage' => sx('site.language') ?: 'en-IN',
+        'publisher' => ['@id' => org_id()],
+        'potentialAction' => [
+            '@type' => 'SearchAction',
+            'target' => [
+                '@type' => 'EntryPoint',
+                'urlTemplate' => Site::abs('/blogs?q={search_term_string}'),
+            ],
+            'query-input' => 'required name=search_term_string',
+        ],
+    ], fn($v) => $v !== null && $v !== '');
 }
 
 /** WebPage (or AboutPage / ContactPage / CollectionPage / FAQPage) for the current URL */

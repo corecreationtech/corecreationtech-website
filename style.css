@@ -1359,6 +1359,21 @@ svg .fl {
   color: rgba(255, 255, 255, .7);
 }
 
+/* heading: switches colour exactly where the hover circle covers it, with no fade.
+   On hover: white + difference blend = dark on the light card, light on the dark circle (the card is isolated).
+   At rest it renders normally; after hover the blend stays until the circle has shrunk off the heading. */
+.svc h3 {
+  color: var(--ink);
+  transition: color 0s .45s;
+  transition: color 0s .45s, mix-blend-mode 0s .45s allow-discrete;
+}
+
+.svc:hover h3 {
+  color: #fff;
+  mix-blend-mode: difference;
+  transition: none;
+}
+
 .svc:hover .svc-icon {
   border-color: var(--accent-2);
   color: var(--accent-2);
@@ -4852,8 +4867,9 @@ svg .fl {
     position: static;
   }
 
-  .contact-side .c-card:first-of-type {
-    margin-top: auto;
+  /* the cards share the spare height evenly, so no empty gap opens above them */
+  .contact-side .c-card {
+    flex: 1 1 auto;
   }
 
   .form-card {

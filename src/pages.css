@@ -41,6 +41,10 @@
 .mm-toggle { width: 44px; height: 44px; border: 1px solid var(--line-light); border-radius: 50%; background: none; color: inherit; cursor: pointer; display: grid; place-items: center; flex: none; }
 .mm-toggle span { width: 10px; height: 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .3s; }
 .mm-toggle[aria-expanded="true"] span { transform: rotate(-135deg); }
+/* the link's → stays on the right edge like every other row; the dropdown button sits just left of it */
+.mm-row { position: relative; }
+.mm-row > .mm-toggle { position: absolute; right: 40px; top: 50%; transform: translateY(-50%); }
+@media (max-width: 600px) { .mm-row > .mm-toggle { right: 34px; } }
 .mm-sub { display: flex; flex-direction: column; gap: 2px; padding: 0 0 14px; }
 .mm-sub[hidden] { display: none; }
 .mm-sub a { font: 500 16px/1.3 var(--f-body) !important; padding: 8px 0 !important; opacity: .75; border: 0 !important; color: inherit; text-decoration: none; }

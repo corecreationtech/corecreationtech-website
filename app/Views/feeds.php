@@ -53,7 +53,6 @@ function feed_header(string $h): void { if (empty($GLOBALS['__feed_preview'])) h
 function serve_feed_body(string $path): void { $GLOBALS['__feed_preview'] = true; serve_feed($path); $GLOBALS['__feed_preview'] = false; }
 function serve_feed(string $path): void
 {
-    feed_header('X-Robots-Tag: noindex');
     feed_header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     feed_header('Pragma: no-cache');
     if ($path === '/sitemap.xml') {

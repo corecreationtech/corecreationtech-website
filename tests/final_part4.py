@@ -39,6 +39,10 @@ check('schema types present across the site', need <= types, sorted(need - types
 s, b, _ = get('/services/website-development'); check('local SEO title on service page', '<title>Website Development Company in Bhopal' in b)
 s, b, _ = get('/'); g = ld(b)[0]['@graph']; org = [n for n in g if n.get('@id', '').endswith('#organization')][0]
 check('organization schema uses only Settings facts', org['name'] == 'CoreCreationTech' and 'streetAddress' not in json.dumps(org) and org.get('telephone'))
+website = [n for n in g if n.get('@id', '').endswith('#website')][0]
+check('website schema exposes the existing blog search', website.get('potentialAction', {}).get('target', {}).get('urlTemplate') == 'http://127.0.0.1:8899/blogs?q={search_term_string}')
+s, b, h = get('/robots.txt'); check('robots.txt is not marked noindex', h.get('X-Robots-Tag') is None)
+s, b, h = get('/sitemap.xml'); check('sitemap.xml is not marked noindex', h.get('X-Robots-Tag') is None)
 s, b, _ = get('/nope'); check('404 page is noindex', s == 404 and 'noindex' in b)
 for u, code in [('/services/', 301), ('/About-Us', 301)]:
     s, b, h = get(u); check(f'duplicate URL {u} → 301 to canonical', s == code and not h.get('Location', '').endswith('/'))
